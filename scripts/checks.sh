@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# The full check suite, shared by CI (.github/actions/checks) and the local
-# release script. Callers install dependencies (npm ci) first.
+# The full check suite, shared by CI (.github/actions/checks) and local
+# runs before a release. Callers install dependencies (npm ci) first.
 #
 # Usage: scripts/checks.sh [--strict]
 #
 # Tools that may be missing on a developer machine (zsh, python3 with
 # tomllib) degrade to a warning by default. With --strict a missing tool is
-# an error — CI and scripts/release.sh use strict mode so nothing ships
-# partially validated.
+# an error — CI uses strict mode so nothing ships partially
+# validated.
 set -euo pipefail
 
 STRICT=0

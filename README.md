@@ -127,19 +127,23 @@ node tests/smoke.mjs # functional test against a stub herdr binary
 
 ### Releasing
 
-One command, no manual version editing:
+Releases are cut from an up-to-date `main` with
+[semtag](https://github.com/dev-shimada/semtag):
 
 ```bash
-scripts/release.sh 0.2.0
+git pull --ff-only
+semtag                                  # pick the next version
+npm ci && scripts/checks.sh --strict
+git push --atomic origin main v0.2.0    # the tag semtag just created
 ```
 
-The script bumps `version` in `herdr-plugin.toml` / `package.json` on the
-tip of `main`, runs the checks, commits, tags `v0.2.0`, and pushes the
-commit and tag together. The Release workflow then validates the tag
-(on `main`, versions match), re-runs the check suite, and publishes a
-GitHub release with generated notes. Requires push access to `main`
-(the repository admin bypasses the branch ruleset; CI itself never
-writes to `main`).
+`semtag` bumps `version` in the files listed in `.semtag.yaml`
+(`herdr-plugin.toml`, `package.json`, `package-lock.json`), commits, and
+tags. Push `main` and the tag together as above: `semtag push` only pushes
+the tag, and the Release workflow rejects tags that are not on `main`. The
+workflow then re-runs the check suite and publishes a GitHub release with
+generated notes. Requires push access to `main` (the repository admin
+bypasses the branch ruleset; CI itself never writes to `main`).
 
 State lives in `HERDR_PLUGIN_STATE_DIR/labels.json` (the labels the plugin
 set, used to tell its own labels apart from yours). Deleting it is safe; the

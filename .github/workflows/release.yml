@@ -1,7 +1,7 @@
 name: Release
 
 # Publishes a GitHub release when a version tag is pushed. The version bump
-# itself happens locally via scripts/release.sh (bump, commit, tag, push),
+# itself happens locally via semtag (bump, commit, tag; see README),
 # so this workflow never writes to the protected main branch — it only
 # validates the tag and creates the release:
 #   1. checks the tagged commit is on main and its files match the tag version
@@ -35,7 +35,7 @@ jobs:
         run: |
           git fetch origin main
           if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::Tag $GITHUB_REF_NAME is not on main. Cut releases with scripts/release.sh."
+            echo "::error::Tag $GITHUB_REF_NAME is not on main. Push main together with the tag: git push --atomic origin main $GITHUB_REF_NAME"
             exit 1
           fi
 
@@ -50,7 +50,7 @@ jobs:
             process.stdout.write(m[1]);
           ')"
           if [ "$MANIFEST" != "$VERSION" ]; then
-            echo "::error::herdr-plugin.toml version ($MANIFEST) does not match tag $GITHUB_REF_NAME. Cut releases with scripts/release.sh instead of tagging manually."
+            echo "::error::herdr-plugin.toml version ($MANIFEST) does not match tag $GITHUB_REF_NAME. Create tags with semtag so the files in .semtag.yaml are bumped."
             exit 1
           fi
 
